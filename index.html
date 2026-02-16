@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rock Paper Scissors - Competitive Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="panel hero">
+      <div>
+        <p class="eyebrow">Competitive Arena</p>
+        <h1>Rock Paper Scissors</h1>
+        <p class="subtitle">Login accounts, online PvP, emotes, ranked ladder, daily quests, battle pass XP.</p>
+      </div>
+      <div class="rank-box">
+        <p class="mini-label">Current Rank</p>
+        <p id="divisionText" class="division">Bronze</p>
+        <p id="ratingText" class="rating">ELO 1000</p>
+        <p id="ratingDelta" class="delta">No ranked result yet</p>
+      </div>
+    </section>
+
+    <section class="panel auth-inline">
+      <p id="authStatus" class="auth-status">Guest mode</p>
+      <button id="openAuthBtn" class="btn">Login / Register</button>
+      <button id="logoutBtn" class="btn ghost">Logout</button>
+    </section>
+
+    <section class="panel settings">
+      <div class="row">
+        <label for="playerName">Player</label>
+        <input id="playerName" type="text" maxlength="18" value="Guest" readonly />
+      </div>
+      <div class="row">
+        <label for="opponentType">Opponent</label>
+        <select id="opponentType">
+          <option value="cpu" selected>CPU</option>
+          <option value="online">Online PvP</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="onlineQueueType">Online Queue</label>
+        <select id="onlineQueueType">
+          <option value="public" selected>Public Match</option>
+          <option value="private">Private Room</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="roomCode">Room Code</label>
+        <input id="roomCode" type="text" maxlength="10" placeholder="AB12CD" />
+      </div>
+      <button id="genRoomBtn" class="btn ghost">Get Code</button>
+      <div class="row">
+        <label for="queue">Queue</label>
+        <select id="queue">
+          <option value="casual">Casual</option>
+          <option value="ranked">Ranked</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="classic">Classic (RPS)</option>
+          <option value="extended">Extended (RPSLS)</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="difficulty">CPU</label>
+        <select id="difficulty">
+          <option value="random">Random</option>
+          <option value="adaptive">Adaptive</option>
+          <option value="pro" selected>Pro</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="target">First To</label>
+        <select id="target">
+          <option value="5">5</option>
+          <option value="10" selected>10</option>
+          <option value="15">15</option>
+        </select>
+      </div>
+      <div class="row">
+        <label for="timer">Round Timer</label>
+        <select id="timer">
+          <option value="5">5s</option>
+          <option value="8" selected>8s</option>
+          <option value="12">12s</option>
+        </select>
+      </div>
+      <button id="newMatch" class="btn ghost">New Match</button>
+    </section>
+
+    <section class="panel meta-grid">
+      <article class="card pass-card">
+        <h3>Battle Pass</h3>
+        <p id="levelText">Level 1</p>
+        <div class="xp-track"><div id="xpFill"></div></div>
+        <p id="xpText">0 / 100 XP</p>
+      </article>
+
+      <article class="card daily-card">
+        <h3>Daily Quest</h3>
+        <p id="dailyTitle">Loading quest...</p>
+        <p id="dailyProgress">0 / 0</p>
+        <p id="dailyReward">Reward: 0 XP</p>
+        <p id="dailyState">Pending</p>
+      </article>
+
+      <article class="card leaderboard-card">
+        <h3>Live Leaderboard</h3>
+        <p id="yourRank">Your rank: #--</p>
+        <ol id="leaderboardList"></ol>
+      </article>
+    </section>
+
+    <section class="panel hud-grid">
+      <div class="scoreboard">
+        <div class="score-card player">
+          <h2 id="leftLabel">You</h2>
+          <p id="playerScore">0</p>
+        </div>
+        <div class="center-info">
+          <p id="roundText">Choose your move</p>
+          <p id="streakText">Streak: 0</p>
+          <p id="timerText" class="timer">Time Left: 8s</p>
+        </div>
+        <div class="score-card cpu">
+          <h2 id="rightLabel">CPU</h2>
+          <p id="cpuScore">0</p>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <p><span>Total Wins:</span> <strong id="totalWins">0</strong></p>
+        <p><span>Total Losses:</span> <strong id="totalLosses">0</strong></p>
+        <p><span>Total Ties:</span> <strong id="totalTies">0</strong></p>
+        <p><span>Win Rate:</span> <strong id="winRate">0%</strong></p>
+      </div>
+    </section>
+
+    <section class="panel arena">
+      <div class="choices" id="choices"></div>
+      <div class="result-card">
+        <p><span>You:</span> <strong id="playerMove">-</strong></p>
+        <p><span>Opponent:</span> <strong id="cpuMove">-</strong></p>
+        <p><span>Outcome:</span> <strong id="outcome">-</strong></p>
+      </div>
+      <section id="emotePanel" class="emote-panel">
+        <p class="emote-title">Emotes (Online PvP)</p>
+        <div id="emoteButtons" class="emote-buttons"></div>
+        <ul id="emoteFeed" class="emote-feed"></ul>
+      </section>
+      <p class="kbd-help">Hotkeys: R = Rock, P = Paper, S = Scissors, L = Lizard, K = Spock</p>
+    </section>
+
+    <section class="panel history">
+      <h3>Recent Rounds</h3>
+      <ul id="historyList"></ul>
+    </section>
+  </main>
+
+  <div id="authModal" class="auth-modal hidden">
+    <div class="auth-backdrop" id="authBackdrop"></div>
+    <section class="auth-sheet">
+      <h2>Welcome</h2>
+      <p class="auth-sub">Login or create account to unlock online PvP rooms.</p>
+      <div class="row">
+        <label for="authUser">Username</label>
+        <input id="authUser" type="text" maxlength="18" placeholder="3-18 chars" />
+      </div>
+      <div class="row">
+        <label for="authEmail">Email (for register)</label>
+        <input id="authEmail" type="email" maxlength="80" placeholder="you@example.com" />
+      </div>
+      <div class="row">
+        <label for="authPass">Password</label>
+        <input id="authPass" type="password" maxlength="64" placeholder="min 6 chars" />
+      </div>
+      <div class="auth-actions">
+        <button id="registerBtn" class="btn">Register</button>
+        <button id="loginBtn" class="btn">Login</button>
+        <button id="closeAuthBtn" class="btn ghost">Continue Guest</button>
+      </div>
+      <p id="authModalStatus" class="auth-status">Enter details to continue.</p>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
